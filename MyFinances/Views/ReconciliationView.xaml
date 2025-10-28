@@ -1,0 +1,94 @@
+﻿<Window x:Class="MyFinances.Views.ReconciliationView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MyFinances.Views"
+        xmlns:vm ="clr-namespace:MyFinances.ViewModels"
+        xmlns:util="clr-namespace:MyFinances.Util"
+        mc:Ignorable="d"
+        Title="Συμφωνίες Λογαριασμών" Height="450" Width="800"
+         d:DataContext="{d:DesignInstance Type=vm:ReconciliationVM, IsDesignTimeCreatable=True}">
+    <Window.Resources>
+        <util:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <util:DecimalToStringConverter x:Key="DecimalToStringConverter"/>
+        <util:DateConverter x:Key="DateConverter"/>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="35"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0 10 0 0">
+            <TextBlock Text="Επιλέξτε ημερομηνία"/>
+            <ComboBox ItemsSource="{Binding ReconciliationList, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValue="{Binding SelectedId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                      SelectedValuePath="Id" DisplayMemberPath="DateString"
+                      Width="120" Margin="7 0 0 0"/>
+            <DatePicker SelectedDate="{Binding SelectedReconciliation.Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                Converter={StaticResource DateConverter}, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"
+                        Margin="7 0 0 0"/>
+            <Button Command="{Binding UpdateAccountsCommand}" Width="80" Margin="7 0 0 0">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/refresh.png" Width="15" Height="15"/>
+                    <TextBlock Text="Στοιχεία"/>
+                </StackPanel>
+            </Button>
+            <Button Command="{Binding SaveCommand}" Width="80" Margin="7 0 0 0">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/accept.png" Width="15" Height="15"/>
+                    <TextBlock Text="Αποθήκευση"/>
+                </StackPanel>
+            </Button>
+            <Button Command="{Binding DeleteCommand}" Width="80" Margin="7 0 0 0">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/delete.png" Width="15" Height="15"/>
+                    <TextBlock Text="Διαγραφή"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+        <ListView ItemsSource="{Binding SelectedReconciliation.Balances}" Grid.Row="1" Margin="0 5 0 0">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Λογαριασμός" DisplayMemberBinding="{Binding AccountName}"/>
+                    <GridViewColumn Header="Ποσό">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding Balance, Converter={StaticResource DecimalToStringConverter}, 
+                                    Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, 
+                                    NotifyOnValidationError=True}" Width="100"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Αναλήψεις περιόδου">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBox Visibility="{Binding HasMarketChange, Converter={StaticResource BoolToVisibilityConverter}}"
+                                Text="{Binding Withdrawals, Converter={StaticResource DecimalToStringConverter}, 
+                                Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Width="100"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Καταθέσεις Περιόδου">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBox Visibility="{Binding HasMarketChange, Converter={StaticResource BoolToVisibilityConverter}}"
+                                Text="{Binding Deposits, Converter={StaticResource DecimalToStringConverter}, 
+                                Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Width="100"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Συναλλαγματική Ισοτιμία">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBox Visibility="{Binding IsForeignCurrency, Converter={StaticResource BoolToVisibilityConverter}}"
+                                   Text="{Binding ExchangeRate, Converter={StaticResource DecimalToStringConverter}, 
+                                   Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Width="100"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </Grid>
+</Window>

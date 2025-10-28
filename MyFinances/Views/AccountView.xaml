@@ -1,0 +1,93 @@
+﻿<Window x:Class="MyFinances.Views.AccountView"
+        
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MyFinances.Views"
+        xmlns:util="clr-namespace:MyFinances.Util"
+        xmlns:vm="clr-namespace:MyFinances.ViewModels"
+        mc:Ignorable="d"
+        Title="Λογαριασμοί" Height="450" Width="800"
+        d:DataContext="{d:DesignInstance Type=vm:AccountVM, IsDesignTimeCreatable=True}">
+    <Window.Resources>
+        <util:DateConverter x:Key="DateConverter"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="35"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="35"/>
+        </Grid.RowDefinitions>
+        
+        <StackPanel Orientation="Horizontal" Height="25" Grid.Row="0" Margin="0 7 0 0">
+            <TextBlock Text="Ημερομηνία Ισχύος" VerticalAlignment="Center"/>
+            <DatePicker SelectedDate="{Binding ReferenceDate, Mode=TwoWay, 
+                Converter={StaticResource DateConverter}, UpdateSourceTrigger=PropertyChanged}" Margin="10 0 0 0"/>
+            <Button  Command="{Binding GetCommand}" Width="90" Margin="10 0 0 0">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/refresh.png" Width="15" Height="15"/>
+                    <TextBlock Text="Εμφάνιση"/>
+                </StackPanel>
+            </Button>
+                
+        </StackPanel>
+        <ListView ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount, Mode=TwoWay, 
+            UpdateSourceTrigger=PropertyChanged}" ScrollViewer.CanContentScroll="True" Grid.Row="1">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <WrapPanel HorizontalAlignment="Stretch" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Ονομασία"/>
+                            <TextBox Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True,
+                                NotifyOnValidationError=True}" Width="100"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="10 0 0 0">
+                            <TextBlock Text="Ανοίχτηκε στις: "/>
+                            <DatePicker SelectedDate="{Binding OpeningDay, Mode=TwoWay, Converter={StaticResource DateConverter},
+                                UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="10 0 0 0">
+                            <TextBlock Text="Έκλεισε στις: "/>
+                            <DatePicker SelectedDate="{Binding ClosingDay, Mode=TwoWay, Converter={StaticResource DateConverter},
+                                    UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="10 0 0 0">
+                            <TextBlock Text="Λογαριασμός Συναλλάγματος"/>
+                            <CheckBox IsChecked="{Binding IsForeignCurrency, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="10 0 0 0">
+                            <TextBlock Text="΄Με διακυμάνσεις αγοράς"/>
+                            <CheckBox IsChecked="{Binding HasMarketChange, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <Button Margin="10 0 0 0" Command="{Binding DataContext.SaveCommand, RelativeSource={RelativeSource 
+                            AncestorType=Window}}" CommandParameter="{Binding}">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="/Resources/accept.png" Height="10" Width="10"/>
+                                <TextBlock Text="Αποθήκευση"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Margin="10 0 0 0" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource 
+                            AncestorType=Window}}" CommandParameter="{Binding}">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="/Resources/delete.png" Height="10" Width="10"/>
+                                <TextBlock Text="Διαγραφή"/>
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+        <Button  Command="{Binding AddCommand}" Width="90" Margin="10 0 0 10" Grid.Row="2" 
+                HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="/Resources/plus.png" Width="15" Height="15"/>
+                <TextBlock Text="Προσθήκη"/>
+            </StackPanel>
+        </Button>
+        
+
+
+    </Grid>
+</Window>

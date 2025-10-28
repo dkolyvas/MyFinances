@@ -1,0 +1,39 @@
+﻿<Window x:Class="MyFinances.Views.NewTransactionsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MyFinances.Views"
+        xmlns:vm ="clr-namespace:MyFinances.ViewModels"
+        xmlns:control="clr-namespace:MyFinances.Controls"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:NewTransactionsVM, IsDesignTimeCreatable=True}"
+        Title="NewTransactionsView" Height="700" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="35"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="40"/>
+        </Grid.RowDefinitions>
+        <TextBlock Grid.Row="0" FontSize="16" FontWeight="Black" Text="Καταχώριση Συναλλαγών"/>
+        <control:TransactionListControl ExpenseCategories="{Binding ExpenseCategories}" RevenueCategories="{Binding RevenueCategories}"
+           DeleteCommand="{Binding DeleteCommand}" Transactions="{Binding Transactions, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            ShowButton="Collapsed" Grid.Row="1" />
+        <StackPanel Orientation="Horizontal" Grid.Row="2">
+            <Button  Command="{Binding AddCommand}" Width="100" Height="25">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/plus.png" Height="15" Width="15"/>
+                    <TextBlock Text="Προσθήκη Νέας"/>
+                </StackPanel>
+            </Button>
+            <Button Command="{Binding SaveCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" 
+                    Width="100" Height="25">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/accept.png" Height="15" Width="15"/>
+                    <TextBlock Text="Αποθήκευση"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+    </Grid>
+</Window>

@@ -1,0 +1,168 @@
+﻿<Window x:Class="MyFinances.Views.TransactionView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MyFinances.Views"
+        xmlns:vm="clr-namespace:MyFinances.ViewModels"
+        xmlns:util="clr-namespace:MyFinances.Util"
+        xmlns:control="clr-namespace:MyFinances.Controls"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:TransactionVM,IsDesignTimeCreatable=True}"
+        Title="Προβολή Συναλλαγών" Height="700" Width="1000">
+    
+    <Window.Resources>
+        <util:BoolToVisibilityConverter x:Key="VisibilityConverter"/>
+        <util:DateConverter x:Key="DateConverter"/>
+        <util:BoolToButtonTextConverter x:Key="BoolToButtonTextConverter0"/>
+        <util:DecimalToCurrencyConverter x:Key="CurrencyStringConverter"/>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="35"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <ToolBarTray Grid.Row="0">
+            <ToolBar>
+                <Button Command="{Binding ShowNewTransactionsCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/Resources/new_transactions.png" Height="24" Width="24"/>
+                        <TextBlock Text="Καταχώριση Νέων Συναλλαγών"/>
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding ShowReconciliationsCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/Resources/reconciliation.png"  Height="24" Width="24"/>
+                        <TextBlock Text="Συμφωνία Λογαριασμών"/>
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding ShowBudgetsCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/Resources/budget.png"  Height="24" Width="24"/>
+                        <TextBlock Text="Προϋπολογισμοί"/>
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding ShowCategoriesCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/Resources/categories.png"  Height="24" Width="24"/>
+                        <TextBlock Text="Κατηγορίες Εσόδων/Εξόδων"/>
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding ShowAccountsCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/Resources/bank_account.png"  Height="24" Width="24"/>
+                        <TextBlock Text="Λογαριασμοί"/>
+                    </StackPanel>
+                </Button>
+            </ToolBar>
+        </ToolBarTray>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Grid.Row="1" Margin="0 10 0 0">
+            <StackPanel Orientation="Vertical" ScrollViewer.CanContentScroll="True" Width="960">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Ημερομηνία από" VerticalAlignment="Center"/>
+                    <DatePicker SelectedDate="{Binding StartDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, 
+                    Converter={StaticResource DateConverter}}" Margin="7 0 7 0"/>
+                    <TextBlock Text="Έως" VerticalAlignment="Center"/>
+                    <DatePicker SelectedDate="{Binding EndDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                    Converter={StaticResource DateConverter}}" Margin="7 0 7 0"/>
+                    <ComboBox ItemsSource="{Binding ShowOptions}" DisplayMemberPath="Name" SelectedValuePath="Value" 
+                          SelectedValue="{Binding SearchAggregate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="120"
+                          Margin="7 0 7 0"/>
+                    <Button Command="{Binding SearchCommand}" Width="80">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="/Resources/search.png" Height="16" Width="16"/>
+                            <TextBlock Text="Εμφάνιση"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <TextBlock Text="Προβολή συναλλαγών ανά κατηγορία" FontSize="14" FontWeight="DemiBold" 
+                Visibility="{Binding HasAggregateResults, Converter={StaticResource VisibilityConverter}}"
+                Margin="0 5 0 5" HorizontalAlignment="Center"/>
+                <TextBlock Text="Έξοδα:" FontSize="14" FontWeight="DemiBold" 
+                Visibility="{Binding HasAggregateResults, Converter={StaticResource VisibilityConverter}}"
+                Margin="5 5 0 5" />
+                <ListView ItemsSource="{Binding ExpenseAggregates, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                Visibility="{Binding HasAggregateResults, Converter={StaticResource VisibilityConverter}}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="Black" BorderThickness="2" CornerRadius="4" Margin="4 10 4 0" 
+                                    Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ListView}}"
+                                    MaxWidth="940">
+                                <StackPanel Orientation="Vertical">
+
+                                    <StackPanel Orientation="Horizontal" Margin="5 10 5 0" Background="LightGray"  Width="{Binding ActualWidth, 
+                                        RelativeSource={RelativeSource AncestorType=ListView}}"
+                                         MaxWidth="930"       >
+                                        <TextBlock Text="{Binding CategoryName}" FontSize="12" FontWeight="DemiBold" Margin="0 0 7 0" Width="250"/>
+                                        <TextBlock Text="{Binding Sum, Converter={StaticResource CurrencyStringConverter}}" Margin="0 0 7 0" Width="150"/>
+                                        <Button
+                                            Command="{Binding DataContext.ToggleCategoryDetailsCommand ,
+                                            RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal" >
+                                                <Image Source="/Resources/show.png" Height="16" Width="16"/>
+                                                <TextBlock Text="{Binding ShowDetails, Converter={StaticResource BoolToButtonTextConverter0}}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                    <control:TransactionListControl Visibility="{Binding ShowDetails, Converter={StaticResource VisibilityConverter}}"
+                                    Transactions="{Binding Transactions}" ShowButton="Visible" 
+                                    DeleteCommand="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    SaveCommand="{Binding DataContext.UpdateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ExpenseCategories="{Binding DataContext.ExpenseCategories, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    RevenueCategories="{Binding DataContext.RevenueCategories, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    Margin="10 3 0 0" Background="LightGray"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <TextBlock Text="Έσοδα:" FontSize="14" FontWeight="DemiBold" 
+                Visibility="{Binding HasAggregateResults, Converter={StaticResource VisibilityConverter}}"
+                Margin="5 5 0 5" />
+                <ListView ItemsSource="{Binding RevenueAggregates, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                Visibility="{Binding HasAggregateResults, Converter={StaticResource VisibilityConverter}}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="Black" BorderThickness="2" CornerRadius="4" Margin="4 10 4 0"
+                                    Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=StackPanel}}"
+                                    MaxWidth="940">
+                                <StackPanel Orientation="Vertical">
+
+                                    <StackPanel Orientation="Horizontal" Margin="5 10 5 0" Background="LightGray" 
+                                                Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=StackPanel}}"
+                                                MaxWidth="930">
+                                        <TextBlock Text="{Binding CategoryName}" FontSize="12" FontWeight="DemiBold" Margin="0 0 7 0" Width="250"/>
+                                        <TextBlock Text="{Binding Sum, Converter={StaticResource CurrencyStringConverter}}" Margin="0 0 7 0" Width="150"/>
+                                        <Button Command="{Binding DataContext.ToggleCategoryDetailsCommand ,
+                                            RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Image Source="/Resources/show.png" Height="16" Width="16"/>
+                                                <TextBlock Text="{Binding ShowDetails, Converter={StaticResource BoolToButtonTextConverter0}}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                    <control:TransactionListControl Visibility="{Binding ShowDetails, Converter={StaticResource VisibilityConverter}}"
+                                        Transactions="{Binding Transactions}" ShowButton="Visible" 
+                                        DeleteCommand="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        SaveCommand="{Binding DataContext.UpdateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        ExpenseCategories="{Binding DataContext.ExpenseCategories, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        RevenueCategories="{Binding DataContext.RevenueCategories, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        Margin="10 3 0 0" Background="LightGray"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <TextBlock Text="Προβολή συναλλαγών αναλυτικά" FontSize="14" FontWeight="DemiBold" 
+                  Visibility="{Binding HasDetailedResults, Converter={StaticResource VisibilityConverter}}"
+                  Margin="0 5 0 5" HorizontalAlignment="Center"/>
+                <control:TransactionListControl Visibility="{Binding HasDetailedResults, Converter={StaticResource VisibilityConverter}}"
+                     Transactions="{Binding Transactions}" ShowButton="Visible"
+                     DeleteCommand="{Binding DeleteCommand}"
+                     SaveCommand="{Binding UpdateCommand}"
+                     ExpenseCategories="{Binding ExpenseCategories}"
+                     RevenueCategories="{Binding RevenueCategories}"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
